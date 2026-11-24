@@ -106,7 +106,6 @@ else
 		git remote add upstream https://github.com/preda/gpuowl.git
 		git fetch upstream
 		sed -i 's/--dirty //' Makefile
-		sed -i 's/ --match v\/prpll\/\*//' Makefile
 	else
 		echo -e "Downloading PRPLL\n"
 		wget "https://github.com/gwoltman/gpuowl/archive/$BRANCH.tar.gz"
@@ -129,19 +128,18 @@ else
 					sha=$(echo "$output" | python3 -c 'import sys, json; print(json.load(sys.stdin)["base_commit"]["sha"])')
 				fi
 			fi
-			sed -i 's/\\`git describe --tags --long --dirty --always --match v\/prpll\/\*\\`/'"${name}${behind_by:+-${behind_by}${sha:+-g${sha::7}}}"'/' Makefile
+			sed -i 's/$(shell git describe --tags --long --dirty --always 2>\/dev\/null)/'"${name}${behind_by:+-${behind_by}${sha:+-g${sha::7}}}"'/' Makefile
 		fi
 	fi
 	echo -e "\nSetting up PRPLL\n"
 	# -funsafe-math-optimizations
-	sed -i 's/-O3/-Wall -Wextra -g -O3 -flto -ffinite-math-only/' Makefile
-	sed -i '/Proof::load(tmpFile)\.verify(/ s/= /= proofSet.power < 10 or /' src/Gpu.cpp
+	sed -i 's/-O3/-g -O3 -flto -ffinite-math-only/' Makefile
 	if command -v nvcc >/dev/null; then
 		echo -e "CUDA Toolkit found. Building PRPLL with CUDA...\n"
-		make CUDA=1 STATIC_CUDA=1 -j "$(nproc)"
+		make CUDA=1 STATIC_CUDA=1 -j "$(nproc --all)"
 		pushd build-cuda >/dev/null
 	else
-		make -j "$(nproc)"
+		make -j "$(nproc --all)"
 		pushd build-release >/dev/null
 	fi
 	rm -- *.o
@@ -163,7 +161,7 @@ fi
 mkdir "worker-$N"
 cd "worker-$N"
 DIR=$PWD
-echo "-user $USERID -unsafeMath" >config.txt
+echo "-user $USERID -unsafeMath -autoverify 9" >config.txt
 echo -e "\nRegistering computer with PrimeNet\n"
 ARGS=()
 if command -v clinfo >/dev/null; then
@@ -197,7 +195,7 @@ echo -e "\nStarting AutoPrimeNet\n"
 nohup python3 -OO ../autoprimenet.py >>'autoprimenet.out' &
 sleep 1
 echo -e "\nTuning PRPLL for your computer and GPU\nThis may take a while…\n"
-time ../prpll -device "$DEVICE" -tune minexp=0
+time ../prpll -device "$DEVICE" -tune # minexp=0
 sed -i '/-log/ s/^/# /' config.txt
 echo -e "\nStarting PRPLL\n"
 nohup ../prpll -device "$DEVICE" >>"prpll.out" &

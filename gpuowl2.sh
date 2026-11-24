@@ -186,7 +186,7 @@ else
 		sed -i 's/-Wall -O2/-Wall -Wextra -g -O3/' Makefile
 		# -funsafe-math-optimizations
 		sed -i 's/-O3/-O3 -flto -ffinite-math-only/' Makefile
-		make -j "$(nproc)"
+		make -j "$(nproc --all)"
 		# make clean
 		rm -f -- *.o
 		popd >/dev/null
