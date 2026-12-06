@@ -59,7 +59,7 @@ if ! mkdir "$DIR"; then
 fi
 cd "$DIR"
 echo -e "Downloading Folding@home\n"
-wget https://download.foldingathome.org/releases/public/fah-client/debian-10-64bit/release/fah-client_8.4.9_amd64.deb
+wget https://download.foldingathome.org/releases/public/fah-client/debian-10-64bit/release/fah-client_8.5.6_amd64.deb
 
 echo -e "\nInstalling Folding@home"
 echo -e "Please enter your password if prompted.\n"
@@ -84,7 +84,7 @@ EOF
 	echo "Error: Failed to write configuration file" >&2
 	exit 1
 fi
-sudo dpkg -i --force-depends fah-client_8.4.9_amd64.deb
+sudo dpkg -i --force-depends fah-client_8.5.6_amd64.deb
 sudo systemctl restart fah-client
 
 if [[ -z $TOKEN ]]; then
